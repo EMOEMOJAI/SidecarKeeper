@@ -8,8 +8,9 @@ app; it does not modify SidecarKeeper's source, binary, formula or service.
 
 - Left-click the iPad icon to pause or resume automatic reconnection immediately.
 - Right-click to see the iPad connection and reconnection states separately, pause for
-  15 minutes, 30 minutes, one hour or two hours, disconnect the active Sidecar session,
-  resume automatic reconnection, or open advanced settings.
+  15 minutes, 30 minutes, one hour or two hours, or open advanced settings. When
+  reconnection is active, the menu offers **Eject iPad** with an eject icon; while paused,
+  it offers **Resume reconnection** with a play icon instead.
 - Reflects pause changes made through the command line and scheduled pause expiry.
 - Uses the official `sidecar-keeper status`, `pause` and `resume` commands.
 - Reads and validates SidecarKeeper's official configuration file, then restarts the

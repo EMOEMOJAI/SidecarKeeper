@@ -105,12 +105,21 @@ final class SidecarKeeperMenu: NSObject, NSApplicationDelegate {
         menu.addItem(lastReconnectItem)
 
         menu.addItem(.separator())
-        if currentStatus?.connectedDevice != nil || lastConnectedDevice != nil {
-            menu.addItem(commandItem("Déconnecter l’iPad", action: #selector(disconnectSidecar(_:))))
+        if currentStatus?.pause == .active,
+           currentStatus?.connectedDevice != nil || lastConnectedDevice != nil {
+            menu.addItem(commandItem(
+                "Déconnecter l’iPad",
+                action: #selector(disconnectSidecar(_:)),
+                symbolName: "eject.fill"
+            ))
             menu.addItem(.separator())
         }
         if currentStatus?.pause == .paused {
-            menu.addItem(commandItem("Reprendre la reconnexion", action: #selector(resumeNow(_:))))
+            menu.addItem(commandItem(
+                "Reprendre la reconnexion",
+                action: #selector(resumeNow(_:)),
+                symbolName: "play.fill"
+            ))
             menu.addItem(.separator())
         }
         menu.addItem(commandItem("Pause jusqu’à reprise manuelle", action: #selector(pauseIndefinitely(_:))))
@@ -146,9 +155,13 @@ final class SidecarKeeperMenu: NSObject, NSApplicationDelegate {
         return item
     }
 
-    private func commandItem(_ title: String, action: Selector) -> NSMenuItem {
+    private func commandItem(_ title: String, action: Selector, symbolName: String? = nil) -> NSMenuItem {
         let item = NSMenuItem(title: title, action: action, keyEquivalent: "")
         item.target = self
+        if let symbolName, let image = NSImage(systemSymbolName: symbolName, accessibilityDescription: title) {
+            image.isTemplate = true
+            item.image = image
+        }
         return item
     }
 
