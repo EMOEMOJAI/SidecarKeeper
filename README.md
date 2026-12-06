@@ -52,6 +52,13 @@ sidecar-keeper resume   # start reconnecting again
 Logs are at `~/Library/Logs/sidecar-keeper.log`. To choose an iPad or enable experimental
 USB-only mode, follow [configuration](docs/guide.md#configuration).
 
+## Optional menu-bar companion
+
+[SidecarKeeper Menu](Companion/SidecarKeeperMenu/README.md) is an optional native macOS app
+for controlling the existing watcher from the menu bar. It uses SidecarKeeper's supported
+CLI commands and configuration file; it does not change the watcher, Homebrew formula or
+service. Install and run it separately from SidecarKeeper.
+
 Uninstall a standard installation with `~/.sidecarkeeper/uninstall.sh`. For Homebrew, run
 `brew services stop sidecarkeeper` followed by `brew uninstall sidecarkeeper`.
 
