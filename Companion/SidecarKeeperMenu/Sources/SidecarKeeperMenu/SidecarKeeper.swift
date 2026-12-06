@@ -131,6 +131,10 @@ enum SidecarKeeper {
             return nil
         }
         let resolvedKeeper = URL(fileURLWithPath: keeperPath).resolvingSymlinksInPath()
+        let formulaRoot = resolvedKeeper.deletingLastPathComponent().deletingLastPathComponent()
+        let libexec = formulaRoot.appendingPathComponent("libexec/SidecarLauncher").path
+        if manager.isExecutableFile(atPath: libexec) { return libexec }
+
         let sibling = resolvedKeeper.deletingLastPathComponent()
             .appendingPathComponent("SidecarLauncher").path
         if manager.isExecutableFile(atPath: sibling) { return sibling }
