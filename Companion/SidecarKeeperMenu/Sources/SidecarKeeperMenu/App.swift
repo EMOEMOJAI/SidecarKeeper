@@ -12,6 +12,7 @@ final class SidecarKeeperMenu: NSObject, NSApplicationDelegate {
     private var pendingActions: [KeeperAction] = []
     private var isReading = false
     private var currentStatus: KeeperStatus?
+    private var lastConnectedDevice: String?
     private weak var iPadStatusMenuItem: NSMenuItem?
     private weak var reconnectStatusMenuItem: NSMenuItem?
     private weak var lastReconnectMenuItem: NSMenuItem?
@@ -104,8 +105,12 @@ final class SidecarKeeperMenu: NSObject, NSApplicationDelegate {
         menu.addItem(lastReconnectItem)
 
         menu.addItem(.separator())
+        if currentStatus?.connectedDevice != nil || lastConnectedDevice != nil {
+            menu.addItem(commandItem("Déconnecter l’iPad", action: #selector(disconnectSidecar(_:))))
+            menu.addItem(.separator())
+        }
         if currentStatus?.pause == .paused {
-            menu.addItem(commandItem("Reprendre maintenant", action: #selector(resumeNow(_:))))
+            menu.addItem(commandItem("Reprendre la reconnexion", action: #selector(resumeNow(_:))))
             menu.addItem(.separator())
         }
         menu.addItem(commandItem("Pause jusqu’à reprise manuelle", action: #selector(pauseIndefinitely(_:))))
@@ -155,6 +160,10 @@ final class SidecarKeeperMenu: NSObject, NSApplicationDelegate {
         enqueue(.resume)
     }
 
+    @objc private func disconnectSidecar(_ sender: NSMenuItem) {
+        enqueue(.disconnectSidecar(currentStatus?.connectedDevice ?? lastConnectedDevice))
+    }
+
     @objc private func pauseForDuration(_ sender: NSMenuItem) {
         guard let duration = sender.representedObject as? String else { return }
         enqueue(.pauseFor(duration))
@@ -199,8 +208,17 @@ final class SidecarKeeperMenu: NSObject, NSApplicationDelegate {
             }.value
 
             currentStatus = result.status
-            render(result.status?.pause, failedToToggle: !result.succeeded)
+            if let device = result.status?.connectedDevice {
+                lastConnectedDevice = device
+            } else if result.status?.pause == .active {
+                lastConnectedDevice = nil
+            }
+            if result.succeeded, let nextAction {
+                if case .disconnectSidecar = nextAction { lastConnectedDevice = nil }
+            }
+            render(result.status?.pause, failed: !result.succeeded)
             updateContextMenuStatus()
+            if let errorMessage = result.errorMessage { presentActionError(errorMessage) }
             isReading = false
             if !pendingActions.isEmpty { advance() }
         }
@@ -212,7 +230,16 @@ final class SidecarKeeperMenu: NSObject, NSApplicationDelegate {
         lastReconnectMenuItem?.title = lastReconnectTitle
     }
 
-    private func render(_ state: PauseState?, failedToToggle: Bool = false) {
+    private func presentActionError(_ message: String) {
+        NSApp.activate(ignoringOtherApps: true)
+        let alert = NSAlert()
+        alert.messageText = "Impossible de déconnecter l’iPad"
+        alert.informativeText = message
+        alert.addButton(withTitle: "OK")
+        alert.runModal()
+    }
+
+    private func render(_ state: PauseState?, failed: Bool = false) {
         guard let button = statusItem?.button else { return }
         let label: String
         let imageStyle: String
@@ -240,7 +267,7 @@ final class SidecarKeeperMenu: NSObject, NSApplicationDelegate {
             logger.notice("Icône iPad : \(imageStyle, privacy: .public), modèle monochrome : \(image.isTemplate, privacy: .public)")
         }
 
-        button.toolTip = failedToToggle ? label + " · Bascule impossible" : label
-        if failedToToggle { logger.error("Échec du changement de pause SidecarKeeper") }
+        button.toolTip = failed ? label + " · Action impossible" : label
+        if failed { logger.error("Échec d’une action SidecarKeeper") }
     }
 }
